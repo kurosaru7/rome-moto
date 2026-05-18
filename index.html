@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Rome Moto vous assure un entretien complet et des diagnostics précis pour que votre deux-roues reste fiable, kilomètre après kilomètre.">
+<meta property="og:title" content="Rome Moto — Performance et fiabilité pour chaque kilomètre parisien.">
+<meta property="og:image" content="https://images.pexels.com/photos/33311362/pexels-photo-33311362.png?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='8' fill='%23003366'/%3E%3Ctext x='50' y='68' font-family='sans-serif' font-size='60' font-weight='700' fill='%23FF6600' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<title>Rome Moto — Performance et fiabilité pour chaque kilomètre parisien.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--p:#003366;--a:#FF6600;--bg:#F8F8F8;--bg2:#CCCCCC;--tx:#222222;--tm:#666666;--fh:'Montserrat',sans-serif;--fb:'Roboto',sans-serif;--r:8px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--fh);font-weight:700;line-height:1.1;letter-spacing:-.025em}
+.container{max-width:1160px;margin:0 auto;padding:0 32px}
+ 
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--p);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-inner{display:flex;justify-content:space-between;align-items:center;height:60px}
+.nav-brand{font-family:var(--fh);font-size:16px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.nav-links{display:flex;gap:24px}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{padding:9px 18px;border:1.5px solid var(--a);color:var(--a);border-radius:var(--r);font-size:13px;font-weight:700;text-decoration:none;transition:all .2s;letter-spacing:.02em}
+.nav-cta:hover{background:var(--a);color:#fff}
+@media(max-width:768px){.nav-links{display:none}}
+ 
+/* HERO — text dominant */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0;overflow:hidden;background:var(--p)}
+.hero-text{padding:100px 64px 80px 0;display:flex;flex-direction:column;justify-content:center}
+.hero-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--a);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.hero-eyebrow::before{content:'';width:32px;height:1.5px;background:var(--a)}
+.hero h1{font-size:clamp(32px,4vw,60px);color:#fff;margin-bottom:24px;line-height:1.05}
+.hero h1 em{color:var(--a);font-style:normal}
+.hero-sub{font-size:clamp(15px,1.1vw,18px);color:rgba(255,255,255,.6);margin-bottom:40px;line-height:1.7;max-width:480px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.btn{padding:13px 26px;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;border:none;transition:all .2s;letter-spacing:.02em;font-family:var(--fb)}
+.btn-primary{background:var(--a);color:#fff}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:rgba(255,255,255,.75);border:1.5px solid rgba(255,255,255,.2)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.6);color:#fff}
+.hero-visual{height:100vh;position:relative;overflow:hidden}
+.hero-visual img{width:100%;height:100%;object-fit:cover;opacity:.6}
+.hero-visual::before{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--p) 0%,transparent 40%);z-index:1}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-visual{display:none}.hero-text{padding:100px 0 80px}}
+ 
+/* KEY FIGURES */
+.kf-bar{background:var(--a);padding:24px 0}
+.kf-grid{display:flex;justify-content:space-around;align-items:center;gap:20px;flex-wrap:wrap}
+.kf-item{text-align:center;color:#fff}
+.kf-value{font-family:var(--fh);font-size:36px;font-weight:800;line-height:1;margin-bottom:4px}
+.kf-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+ 
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.about-text p{font-size:16px;color:var(--tm);margin-bottom:18px;line-height:1.7}
+.about-certs{margin-top:28px}
+.cert-item{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;color:var(--tm);border-bottom:1px solid color-mix(in srgb,var(--tx) 6%,transparent)}
+.cert-dot{width:6px;height:6px;border-radius:50%;background:var(--a);flex-shrink:0}
+.about-image{border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;box-shadow:0 16px 48px rgba(0,0,0,.12)}
+.about-image img{width:100%;height:100%;object-fit:cover}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px;padding-top:48px;border-top:2px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.stat{text-align:center}
+.stat-value{font-family:var(--fh);font-size:52px;font-weight:800;color:var(--a);line-height:1;display:block}
+.stat-label{font-size:12px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+@media(max-width:768px){.about-grid{grid-template-columns:1fr}.about-stats{grid-template-columns:1fr}}
+ 
+/* EXPERTISE */
+.expertise-list{display:flex;flex-direction:column;gap:0}
+.expertise-item{display:grid;grid-template-columns:56px 1fr;gap:28px;padding:32px 0;border-bottom:1px solid color-mix(in srgb,var(--tx) 8%,transparent);align-items:start;transition:background .2s}
+.expertise-item:first-child{border-top:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.exp-num{font-family:var(--fh);font-size:13px;font-weight:800;color:var(--a);letter-spacing:.06em;padding-top:4px;text-transform:uppercase}
+.exp-title{font-size:22px;margin-bottom:10px;transition:color .2s}
+.exp-desc{font-size:15px;color:var(--tm);line-height:1.7}
+.expertise-item:hover .exp-title{color:var(--a)}
+ 
+/* METHOD */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:color-mix(in srgb,var(--tx) 8%,transparent);border-radius:var(--r);overflow:hidden}
+.method-step{padding:36px;background:var(--bg);transition:background .2s}
+.method-step:hover{background:var(--bg2)}
+.method-num{font-family:var(--fh);font-size:42px;font-weight:800;color:var(--a);opacity:.25;line-height:1;margin-bottom:16px}
+.method-title{font-size:20px;margin-bottom:10px}
+.method-desc{font-size:14px;color:var(--tm);line-height:1.6}
+@media(max-width:640px){.method-grid{grid-template-columns:1fr}}
+ 
+/* TESTIMONIALS */
+.testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.testimonial{padding:32px;border-radius:var(--r);background:var(--bg2);border:1px solid transparent;transition:all .3s;position:relative}
+.testimonial:hover{border-color:color-mix(in srgb,var(--a) 25%,transparent);transform:translateY(-2px)}
+.t-open-quote{font-family:var(--fh);font-size:64px;color:var(--a);opacity:.15;position:absolute;top:16px;right:20px;line-height:.8}
+.t-text{font-size:15px;color:var(--tx);line-height:1.7;margin-bottom:20px;font-style:italic}
+.t-author{display:flex;align-items:center;gap:12px}
+.t-initials{width:40px;height:40px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.t-name{font-weight:700;font-size:14px}
+.t-role{font-size:13px;color:var(--tm)}
+ 
+/* FAQ */
+.faq-wrap{max-width:720px;margin:0 auto}
+.faq-item{border-bottom:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.faq-q{width:100%;padding:22px 0;background:none;border:none;font-family:var(--fh);font-size:19px;font-weight:700;color:var(--tx);text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:color .2s;letter-spacing:-.01em}
+.faq-q:hover{color:var(--a)}
+.faq-icon{width:22px;height:22px;flex-shrink:0;position:relative}
+.faq-icon::before,.faq-icon::after{content:'';position:absolute;background:currentColor;top:50%;left:50%;transform:translate(-50%,-50%)}
+.faq-icon::before{width:12px;height:1.5px}
+.faq-icon::after{width:1.5px;height:12px;transition:transform .3s}
+.faq-item.active .faq-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a-inner{padding-bottom:22px;font-size:15px;color:var(--tm);line-height:1.7}
+ 
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:start}
+.contact-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-bottom:16px;display:block}
+.contact-items{display:flex;flex-direction:column;gap:10px;margin:24px 0}
+.contact-item{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--bg2);border-radius:var(--r);font-size:14px;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.contact-item a{color:var(--tx);text-decoration:none;transition:color .2s}
+.contact-item a:hover{color:var(--a)}
+.ci-icon{color:var(--a);font-size:18px}
+.contact-hours{padding:20px;background:var(--bg2);border-radius:var(--r)}
+.contact-hours-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--a);margin-bottom:12px}
+.hours-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid color-mix(in srgb,var(--tx) 6%,transparent)}
+.hours-row:last-child{border:none}
+.hours-day{font-weight:600}.hours-time{color:var(--tm)}
+#map{width:100%;min-height:400px;border-radius:var(--r);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.1)}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr}}
+ 
+/* SECTION */
+.section{padding:96px 0}
+.section-alt{background:var(--bg2)}
+.section-dark{background:var(--p)}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-bottom:20px;display:block}
+.section-title{font-size:clamp(28px,3.5vw,46px);margin-bottom:14px;max-width:680px;letter-spacing:-.02em}
+.section-subtitle{font-size:16px;color:var(--tm);max-width:540px;margin-bottom:56px}
+ 
+/* FLOATING */
+.floating-actions{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;flex-direction:column;gap:12px}
+.float-btn{width:48px;height:48px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:all .25s;text-decoration:none}
+.float-btn:hover{transform:translateY(-2px) scale(1.04)}
+.float-wa{background:#25D366;color:white}.float-wa svg{width:24px;height:24px}
+.float-top{background:var(--p);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+.float-top.visible{opacity:1;pointer-events:auto}
+.float-top svg{width:16px;height:16px}
+ 
+/* FOOTER */
+.footer{background:var(--p);color:rgba(255,255,255,.7);padding:56px 0 24px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand{font-family:var(--fh);font-size:18px;font-weight:800;color:#fff;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.footer-tagline{font-size:13px;opacity:.55;line-height:1.6;max-width:280px}
+.footer-col-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:14px}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:7px}
+.footer-col a{color:rgba(255,255,255,.6);text-decoration:none;font-size:14px;transition:color .2s}
+.footer-col a:hover{color:var(--a)}
+.footer-bottom{display:flex;justify-content:space-between;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:12px}
+.footer-credit a{color:var(--a);text-decoration:none}
+@media(max-width:768px){.footer-grid{grid-template-columns:1fr}}
+ 
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease-out,transform .7s ease-out}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.lb{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.active{display:flex;animation:fadeIn .3s}
+.lb img{max-width:90vw;max-height:90vh;border-radius:var(--r)}
+.lb-close{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:white;border:none;font-size:22px;cursor:pointer}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){.container{padding:0 16px}.section{padding:64px 0}}
+</style>
+</head>
+<body>
+ 
+<nav class="nav"><div class="container nav-inner">
+  <div class="nav-brand">Rome Moto</div>
+  <div class="nav-links">
+    <a href="#about">À propos</a><a href="#expertise">Expertise</a>
+    <a href="#method">Méthode</a><a href="#faq">FAQ</a>
+  </div>
+  <a href="#contact" class="nav-cta">Prendre contact →</a>
+</div></nav>
+ 
+<header class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Atelier de réparation pour motos · Paris</div>
+    <h1>Maintenance et réparation moto : L&#39;expertise au cœur de votre performance.</h1>
+    <p class="hero-sub">Rome Moto vous assure un entretien complet et des diagnostics précis pour que votre deux-roues reste fiable, kilomètre après kilomètre.</p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn btn-primary">Demander un devis</a>
+      <a href="#expertise" class="btn btn-ghost">Découvrir nos services</a>
+    </div>
+  </div>
+  <div class="hero-visual"><img src="https://images.pexels.com/photos/33311362/pexels-photo-33311362.png?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Rome Moto"></div>
+</header>
+ 
+<div class="kf-bar"><div class="container kf-grid"><div class="kf-item"><div class="kf-value" data-count="15" data-suffix="+">0</div><div class="kf-label">Années d&#39;expérience sur deux-roues</div></div><div class="kf-item"><div class="kf-value" data-count="200" data-suffix="+">0</div><div class="kf-label">Types de modèles réparés</div></div><div class="kf-item"><div class="kf-value" data-count="98" data-suffix="%">0</div><div class="kf-label">Taux de satisfaction client</div></div><div class="kf-item"><div class="kf-value" data-count="247" data-suffix="/">0</div><div class="kf-label">Disponibilité des pièces détachées critiques</div></div></div></div>
+ 
+<section class="section" id="about"><div class="container">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <span class="section-label">À propos</span>
+      <h2 class="section-title">L&#39;atelier Rome Moto</h2>
+      <p>Rome Moto est votre référence parisienne pour l&#39;entretien et la réparation de motos. Notre atelier est équipé des outils de diagnostic les plus avancés pour prendre en charge tous les types de deux-roues, des roadsters aux custom haut de gamme.</p>
+      <p>Notre approche combine savoir-faire mécanique traditionnel et technologie de pointe. Votre sécurité et la performance optimale de votre moto sont notre priorité absolue.</p>
+      <div class="about-certs"><div class="cert-item"><span class="cert-dot"></span>Certification Diagnostic Électronique Moto (niveau avancé)</div><div class="cert-item"><span class="cert-dot"></span>Membre de l&#39;Association des Professionnels Moto Parisiens</div><div class="cert-item"><span class="cert-dot"></span>Label Partenaire Pièces et Outillage Premium</div><div class="cert-item"><span class="cert-dot"></span>Formation Sécurité Routière et Mécanique Avancée</div></div>
+    </div>
+    <div class="reveal"><div class="about-image"><img src="https://images.pexels.com/photos/1599/building-vehicle-motorbike-motorcycle.jpg?auto=compress&amp;cs=tinysrgb&amp;dpr=2&amp;h=650&amp;w=940" alt="Rome Moto" loading="lazy"></div></div>
+  </div>
+  <div class="about-stats"><div class="stat reveal"><span class="stat-value" data-count="150" data-suffix="+">0</span><span class="stat-label">Révisions effectuées annuellement</span></div><div class="stat reveal"><span class="stat-value" data-count="50" data-suffix="+">0</span><span class="stat-label">Marques de motos supportées</span></div><div class="stat reveal"><span class="stat-value" data-count="100" data-suffix="%">0</span><span class="stat-label">Garantie pièces et main d&#39;œuvre</span></div></div>
+</div></section>
+ 
+<section class="section section-alt" id="expertise"><div class="container">
+  <span class="section-label">Expertise</span>
+  <h2 class="section-title">Nos domaines d&#39;expertise techniques</h2>
+  <p class="section-subtitle">Une expertise au service de vos besoins</p>
+  <div class="expertise-list">
+    <div class="expertise-item reveal" style="transition-delay:0ms">
+      <div class="exp-num">01</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Révision et entretien moteur complet</h3>
+        <p class="exp-desc">Nous assurons un entretien moteur exhaustif, de la vidange aux réglages de soupapes. Nos techniciens garantissent la fluidité et la longévité de votre moteur, qu&#39;il soit bicylindrique ou monocylindre.</p>
+      </div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:60ms">
+      <div class="exp-num">02</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Diagnostic électronique et électrique</h3>
+        <p class="exp-desc">Équipés d&#39;outils de diagnostic de pointe, nous identifions les pannes électroniques complexes (ECU, capteurs, faisceaux). Une expertise précise pour une remise en état fiable et rapide.</p>
+      </div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:120ms">
+      <div class="exp-num">03</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Réparation mécanique générale</h3>
+        <p class="exp-desc">Du remplacement de boîte de vitesses aux réparations de châssis, notre équipe gère toutes les interventions mécaniques lourdes. Nous traitons chaque panne avec rigueur et expertise éprouvée.</p>
+      </div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:180ms">
+      <div class="exp-num">04</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Pneumatiques et plaquettes de frein</h3>
+        <p class="exp-desc">La sécurité commence par les freins. Nous effectuons des diagnostics complets des systèmes de freinage (ABS, plaquettes, disques) et conseillons sur les pneumatiques adaptés à votre usage parisien.</p>
+      </div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:240ms">
+      <div class="exp-num">05</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Customisation et modifications (tuning)</h3>
+        <p class="exp-desc">Pour les passionnés, nous réalisons des modifications de performance (échappements, reprogrammation ECU) et des customisations esthétiques. Votre moto retrouve une personnalité unique et optimisée.</p>
+      </div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:300ms">
+      <div class="exp-num">06</div>
+      <div class="exp-content">
+        <h3 class="exp-title">Service express moto</h3>
+        <p class="exp-desc">En cas d&#39;urgence, nous proposons un service express pour les petites réparations et les vérifications de routine. Un retour rapide à la route sans compromis sur la qualité.</p>
+      </div>
+    </div></div>
+</div></section>
+ 
+<section class="section" id="method"><div class="container">
+  <span class="section-label">Notre approche</span>
+  <h2 class="section-title">Notre méthode de diagnostic et de réparation</h2>
+  <p class="section-subtitle" style="margin-bottom:40px">Un accompagnement structuré, transparent, orienté résultats.</p>
+  <div class="method-grid">
+    <div class="method-step reveal">
+      <div class="method-num">01</div>
+      <div class="method-content">
+        <h3 class="method-title">Évaluation initiale et diagnostic</h3>
+        <p class="method-desc">Un diagnostic approfondi est réalisé sur place. Nous identifions la cause racine du problème avec des outils électroniques de pointe pour une précision maximale.</p>
+      </div>
+    </div>
+    <div class="method-step reveal">
+      <div class="method-num">02</div>
+      <div class="method-content">
+        <h3 class="method-title">Proposition technique détaillée</h3>
+        <p class="method-desc">Nous vous présentons un devis précis et détaillé, incluant les pièces nécessaires et le temps de travail estimé. Transparence et conseil sont nos maîtres mots.</p>
+      </div>
+    </div>
+    <div class="method-step reveal">
+      <div class="method-num">03</div>
+      <div class="method-content">
+        <h3 class="method-title">Réparation et contrôle qualité</h3>
+        <p class="method-desc">Nos techniciens interviennent avec rigueur. Après la réparation, un contrôle qualité complet est effectué pour garantir la performance optimale et la sécurité totale.</p>
+      </div>
+    </div>
+    <div class="method-step reveal">
+      <div class="method-num">04</div>
+      <div class="method-content">
+        <h3 class="method-title">Remise en route et conseils</h3>
+        <p class="method-desc">Votre moto est remise en état de marche, accompagnée d&#39;un rapport détaillé et de conseils d&#39;entretien pour maintenir sa performance sur la route.</p>
+      </div>
+    </div></div>
+</div></section>
+ 
+<section class="section section-alt" id="testimonials"><div class="container">
+  <span class="section-label">Témoignages</span>
+  <h2 class="section-title">Ce que disent nos clients</h2>
+  <div class="testimonials-grid" style="margin-top:40px"><div class="testimonial reveal"><div class="t-open-quote">"</div><p class="t-text">Le diagnostic électronique était bluffant. J&#39;avais un souci de ralenti que vous avez identifié immédiatement. Un service très professionnel et ultra fiable.</p><div class="t-author"><div class="t-initials">M</div><div><div class="t-name">Marc D.</div><div class="t-role">Motard passionné</div></div></div></div><div class="testimonial reveal"><div class="t-open-quote">"</div><p class="t-text">J&#39;ai fait faire une révision complète et des modifications de performance. La moto est plus vive et je me sens en totale confiance sur les routes parisiennes. Merci Rome Moto !</p><div class="t-author"><div class="t-initials">S</div><div><div class="t-name">Sophie L.</div><div class="t-role">Cycliste urbaine</div></div></div></div><div class="testimonial reveal"><div class="t-open-quote">"</div><p class="t-text">Un service rapide et très compétent pour un problème de freinage. L&#39;expertise mécanique est au rendez-vous. Je recommande vivement.</p><div class="t-author"><div class="t-initials">T</div><div><div class="t-name">Thomas V.</div><div class="t-role">Professionnel indépendant</div></div></div></div></div>
+</div></section>
+ 
+<section class="section" id="faq"><div class="container">
+  <span class="section-label">FAQ</span>
+  <h2 class="section-title" style="text-align:center;margin:0 auto 48px">Questions fréquentes</h2>
+  <div class="faq-wrap reveal"><div class="faq-item"><button class="faq-q">Combien coûte une révision annuelle de moto ?<span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner">Le coût varie selon le modèle et le kilométrage, mais nous fournissons un devis détaillé après évaluation. Nos forfaits incluent toujours l&#39;huile de qualité et un contrôle complet des fluides.</div></div></div><div class="faq-item"><button class="faq-q">Est-ce que vous gérez les motos de marques exotiques ?<span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner">Oui, notre expertise en diagnostic électronique et mécanique est polyvalente. Nous travaillons avec de nombreuses marques, quelle que soit leur origine ou leur complexité technique.</div></div></div><div class="faq-item"><button class="faq-q">Combien de temps dure généralement un diagnostic ?<span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner">Pour un diagnostic de routine, comptez entre 1 et 2 heures. Nous vous tiendrons informé de l&#39;avancement et de la nature exacte du problème rencontré.</div></div></div><div class="faq-item"><button class="faq-q">Travaillez-vous avec des pièces d&#39;occasion ou uniquement du neuf ?<span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner">Nous privilégions l&#39;utilisation de pièces neuves et certifiées pour garantir la fiabilité maximale. Nous vous en informerons toujours avant toute installation.</div></div></div><div class="faq-item"><button class="faq-q">Avez-vous un service d&#39;urgence pour les pannes ? <span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner">Oui, nous proposons un service express pour les pannes mineures. Contactez-nous en dehors des heures d&#39;ouverture, nous pourrons vous conseiller ou organiser un passage rapide.</div></div></div></div>
+</div></section>
+ 
+<section class="section section-alt" id="contact"><div class="container">
+  <div class="contact-grid">
+    <div class="reveal">
+      <span class="contact-label">Contact</span>
+      <h2 class="section-title">Votre moto mérite l&#39;excellence.</h2>
+      <p style="color:var(--tm);margin-bottom:8px">Contactez Rome Moto pour un diagnostic expert ou un devis personnalisé. Votre performance est notre engagement.</p>
+      <div class="contact-items"><div class="contact-item"><span class="ci-icon">☎</span><a href="tel:0680379363">0680379363</a></div><div class="contact-item"><span class="ci-icon">✉</span><a href="mailto:atelier@rome-moto75017.fr">atelier@rome-moto75017.fr</a></div><div class="contact-item"><span class="ci-icon">⧈</span><span>129 Rue de Rome, 75017 Paris</span></div></div>
+      <div class="contact-hours">
+        <div class="contact-hours-title">Disponibilités</div><div class="hours-row"><span class="hours-day">Lundi - Vendredi</span><span class="hours-time">09h00 - 18h00</span></div><div class="hours-row"><span class="hours-day">Samedi</span><span class="hours-time">09h00 - 12h00 (Sur rendez-vous)</span></div><div class="hours-row"><span class="hours-day">Dimanche</span><span class="hours-time">Fermé</span></div>
+      </div>
+    </div>
+    <div id="map" class="reveal"></div>
+  </div>
+</div></section>
+ 
+<footer class="footer"><div class="container">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Rome Moto</div>
+      <p class="footer-tagline">Votre partenaire de confiance pour la performance moto à Paris.</p>
+    </div>
+    <div class="footer-col"><div class="footer-col-title">Navigation</div><ul><li><a href="#">À propos</a></li><li><a href="#">Expertise</a></li><li><a href="#">Notre méthode</a></li><li><a href="#">FAQ</a></li></ul></div>
+    <div class="footer-col"><div class="footer-col-title">Contact</div><ul>
+      <li><a href="tel:0680379363">0680379363</a></li>
+      <li><a href="mailto:atelier@rome-moto75017.fr">atelier@rome-moto75017.fr</a></li>
+    </ul></div>
+    <div class="footer-col"><div class="footer-col-title">Légal</div><ul><li><a href="#">Mentions légales</a></li><li><a href="#">Confidentialité</a></li><li><a href="#">RGPD</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 Rome Moto. Tous droits réservés.</div>
+    <div class="footer-credit">Site réalisé par <a href="https://synaris.fr">Synaris</a></div>
+  </div>
+</div></footer>
+ 
+<div class="floating-actions">
+  <a href="https://wa.me/33680379363?text=Bonjour" class="float-btn float-wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+  </a>
+  <a href="#" class="float-btn float-top" id="floatTop" aria-label="Haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5m0 0l-7 7m7-7l7 7"/></svg></a>
+</div>
+ 
+<div class="lb" id="lb"><button class="lb-close">×</button><img id="lbImg" src="" alt=""></div>
+ 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ft=document.getElementById('floatTop');
+window.addEventListener('scroll',()=>{ft.classList.toggle('visible',scrollY>400);});
+ft.onclick=e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'});};
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('visible');if(e.target.classList.contains('kf-item')){const el=e.target.querySelector('.kf-value');if(!el)return;const tgt=parseInt(el.dataset.count,10)||0;const sfx=el.dataset.suffix||'';const dur=1400,st=performance.now();const tick=n=>{const pp=Math.min((n-st)/dur,1),ease=1-Math.pow(1-pp,3);el.textContent=Math.floor(tgt*ease)+sfx;if(pp<1)requestAnimationFrame(tick);else el.textContent=tgt+sfx;};requestAnimationFrame(tick);}if(e.target.classList.contains('stat')){const el=e.target.querySelector('.stat-value');const tgt=parseInt(el.dataset.count,10)||0;const sfx=el.dataset.suffix||'';const dur=1400,st=performance.now();const tick=n=>{const pp=Math.min((n-st)/dur,1),ease=1-Math.pow(1-pp,3);el.textContent=Math.floor(tgt*ease)+sfx;if(pp<1)requestAnimationFrame(tick);else el.textContent=tgt+sfx;};requestAnimationFrame(tick);}io.unobserve(e.target);}),{threshold:.12});
+document.querySelectorAll('.reveal,.kf-item').forEach(el=>io.observe(el));
+document.querySelectorAll('.faq-q').forEach(btn=>{btn.onclick=()=>{const item=btn.parentElement,a=item.querySelector('.faq-a'),active=item.classList.contains('active');document.querySelectorAll('.faq-item').forEach(i=>{i.classList.remove('active');i.querySelector('.faq-a').style.maxHeight='0';});if(!active){item.classList.add('active');a.style.maxHeight=a.scrollHeight+'px';};};});
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg');
+lb.onclick=()=>lb.classList.remove('active');
+if(typeof L!=='undefined'){const map=L.map('map',{scrollWheelZoom:false}).setView([48.8566,2.3522],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);const icon=L.divIcon({className:'',html:'<div style="background:#FF6600;width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)"></div>',iconSize:[28,28],iconAnchor:[14,14]});L.marker([48.8566,2.3522],{icon}).addTo(map).bindPopup('<b>Rome Moto</b><br>129 Rue de Rome, 75017 Paris');}
+</script>
+</body></html>
